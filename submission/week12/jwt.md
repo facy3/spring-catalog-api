@@ -1,5 +1,12 @@
 # Week 12 – Login dan Proteksi API dengan JWT
 
+| | |
+|---|---|
+| **Nama** | Miftah Fauzi |
+| **NIM** | 2411500511 |
+| **Mata Kuliah** | Pemrograman Java Web dan Enterprise (PG191) |
+| **Repository** | https://github.com/facy3/spring-catalog-api |
+
 ## Bukti Praktik
 
 | No | Bukti | File |
