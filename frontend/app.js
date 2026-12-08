@@ -15,8 +15,24 @@ const connectionStatus = document.getElementById('connectionStatus');
 const connectionText = document.getElementById('connectionText');
 const refreshButton = document.getElementById('refreshButton');
 
+const logoutButton = document.getElementById('logoutButton');
+
 let products = [];
 let editingId = null;
+
+// Ambil token; belum login -> kembali ke login.html
+function getToken() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        window.location.replace('login.html');
+    }
+    return token;
+}
+
+function logout() {
+    localStorage.removeItem('jwtToken');
+    window.location.replace('login.html');
+}
 
 function showNotice(element, message, type) {
     element.textContent = message;
@@ -30,7 +46,23 @@ function clearNotice(element) {
 }
 
 async function requestApi(url, options = {}) {
-    const response = await fetch(url, options);
+    const headers = {
+        ...(options.headers || {}),
+        'Authorization': 'Bearer ' + getToken()
+    };
+    const response = await fetch(url, { ...options, headers });
+
+    if (response.status === 401) {
+        // Token hilang/invalid/kedaluwarsa: hapus token dan kembali ke login
+        localStorage.removeItem('jwtToken');
+        window.location.replace('login.html');
+        throw new Error('Sesi habis, silakan login kembali.');
+    }
+    if (response.status === 403) {
+        // 403: sudah login tapi tidak punya izin; token TIDAK dihapus
+        throw new Error('Anda tidak memiliki izin untuk aksi ini.');
+    }
+
     if (response.ok) {
         return response.status === 204 ? null : response.json();
     }
@@ -175,6 +207,7 @@ productForm.addEventListener('submit', async event => {
 
 cancelEditButton.addEventListener('click', resetForm);
 refreshButton.addEventListener('click', loadProducts);
+logoutButton.addEventListener('click', logout);
 
 tableBody.addEventListener('click', async event => {
     const button = event.target.closest('button[data-action]');
@@ -204,4 +237,6 @@ tableBody.addEventListener('click', async event => {
     }
 });
 
-loadProducts();
+if (getToken()) {
+    loadProducts();
+}
